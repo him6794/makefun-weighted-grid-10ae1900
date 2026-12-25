@@ -15,12 +15,13 @@ def solve_one(costs, rows, cols):
     start_cost = costs[0]
     dist[0] = start_cost
     # heap entries: (f = g + h, -g, flat_index, r, c)
-    heap = [(start_cost + rows - 1 + cols - 1, -start_cost, 0, 0, 0)]
+    heap = [(start_cost + rows - 1 + cols - 1, -start_cost, 0, 0, 0, start_cost)]
     heappush = heapq.heappush
     heappop = heapq.heappop
     while heap:
-        _, _, idx, r, c = heappop(heap)
-        g = dist[idx]
+        _, _, idx, r, c, g = heappop(heap)
+        if g != dist[idx]:
+            continue
         if idx == target:
             return g
         # A stale entry can only appear after a strictly better g was
@@ -31,25 +32,25 @@ def solve_one(costs, rows, cols):
             ng = g + costs[nidx]
             if ng < dist[nidx]:
                 dist[nidx] = ng
-                heappush(heap, (ng + (rows - r) + (cols - 1 - c), -ng, nidx, r - 1, c))
+                heappush(heap, (ng + (rows - r) + (cols - 1 - c), -ng, nidx, r - 1, c, ng))
         if r + 1 < rows:
             nidx = idx + cols
             ng = g + costs[nidx]
             if ng < dist[nidx]:
                 dist[nidx] = ng
-                heappush(heap, (ng + (rows - 2 - r) + (cols - 1 - c), -ng, nidx, r + 1, c))
+                heappush(heap, (ng + (rows - 2 - r) + (cols - 1 - c), -ng, nidx, r + 1, c, ng))
         if c > 0:
             nidx = idx - 1
             ng = g + costs[nidx]
             if ng < dist[nidx]:
                 dist[nidx] = ng
-                heappush(heap, (ng + (rows - 1 - r) + (cols - c), -ng, nidx, r, c - 1))
+                heappush(heap, (ng + (rows - 1 - r) + (cols - c), -ng, nidx, r, c - 1, ng))
         if c + 1 < cols:
             nidx = idx + 1
             ng = g + costs[nidx]
             if ng < dist[nidx]:
                 dist[nidx] = ng
-                heappush(heap, (ng + (rows - 1 - r) + (cols - 2 - c), -ng, nidx, r, c + 1))
+                heappush(heap, (ng + (rows - 1 - r) + (cols - 2 - c), -ng, nidx, r, c + 1, ng))
     return -1
 
 
